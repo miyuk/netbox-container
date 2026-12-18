@@ -1,0 +1,11 @@
+# Versions of the extra (transitive) packages that the plugins pull in and that
+# the NetBox base image does not ship.  Used as constraints (-c) so a rebuild
+# installs the same versions instead of whatever is newest on PyPI.
+# Values match ghcr.io/miyuk/netbox-container:v4.7.1
+# (sha256:d4f0f5ce688fcac4afc725b5bd1cac0d8b31b6ad6218c0c9343430cb4efcc56e).
+# Update together with plugin_requirements.txt when a plugin needs newer ones.
+brotli==1.2.0         # netboxlabs-diode-netbox-plugin
+dnspython==2.8.0      # netbox-plugin-dns
+grpcio==1.84.0        # netboxlabs-diode-netbox-plugin
+pycryptodome==3.23.0  # netbox-secrets (it pins this exact version itself)
+qrcode==8.2           # netbox-qrcode
