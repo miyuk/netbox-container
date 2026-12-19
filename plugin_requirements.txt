@@ -1,10 +1,18 @@
-netboxlabs-netbox-custom-objects
-netbox-security
-netbox-topology-views
-netbox-plugin-dns
-netboxlabs-netbox-branching
-netboxlabs-diode-netbox-plugin
-netbox-acls
-netbox-bgp
-netbox-qrcode
-netbox-secrets
+# NetBox plugins installed into the image.
+#
+# Every plugin MUST be pinned with "==" (scripts/check_plugins.py fails the
+# build otherwise).  Pins are chosen for NetBox 4.7.x; the comment on each line
+# is the NetBox range from the plugin's PluginConfig (min_version..max_version).
+# Before changing NetBox's minor version (NETBOX_SERIES in
+# .github/workflows/build.yml), confirm every plugin below has a release that
+# supports it.  See README.md "Plugin versions".
+netboxlabs-netbox-custom-objects==0.7.0  # 4.5.2 .. 4.7.99
+netbox-security==1.6.2                   # 4.7.0 .. (no max; README: NetBox 4.7 -> >= 1.6.0)
+netbox-topology-views==4.7.0             # 4.7.0 .. (no max)
+netbox-plugin-dns==1.7.2                 # 4.7.0 .. (no max; README: NetBox 4.7 -> 1.7)
+netboxlabs-netbox-branching==1.2.1       # 4.7.0 .. 4.7.99
+netboxlabs-diode-netbox-plugin==1.17.0   # 4.4.10 .. 4.7.99
+netbox-acls==2.1.0                       # 4.7.0 .. 4.7.99
+netbox-bgp==0.20.0                       # 4.7.0 .. 4.7.99
+netbox-qrcode==1.0.0                     # 4.7.0 .. 4.7.99
+netbox-secrets==3.2.0                    # 4.7.1 .. 4.7.99 (3.1.x is NetBox 4.6 only)

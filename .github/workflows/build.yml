@@ -18,6 +18,11 @@ on:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  # NetBox minor series that the pinned plugins (plugin_requirements.txt)
+  # support. Scheduled/empty-input runs only pick the newest patch release of
+  # this series; a newer minor (e.g. 4.8) is reported as a warning and must be
+  # adopted by hand after the plugins support it (see README.md).
+  NETBOX_SERIES: '4.7'
 
 jobs:
   check-version:
@@ -30,14 +35,37 @@ jobs:
     steps:
       - name: Get NetBox version
         id: get-version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VERSION: ${{ inputs.netbox_version }}
         run: |
-          if [ -n "${{ inputs.netbox_version }}" ]; then
-            VERSION="${{ inputs.netbox_version }}"
+          set -euo pipefail
+          if [ -n "${INPUT_VERSION}" ]; then
+            VERSION="${INPUT_VERSION}"
+            if ! [[ "${VERSION}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::netbox_version must look like v4.7.1 (got '${VERSION}')"
+              exit 1
+            fi
+            if [[ "${VERSION}" != "v${NETBOX_SERIES}."* ]]; then
+              echo "::warning::${VERSION} is outside NETBOX_SERIES=${NETBOX_SERIES}. The build fails unless every pinned plugin supports it."
+            fi
           else
-            VERSION=$(curl -sSf \
-              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-              https://api.github.com/repos/netbox-community/netbox/releases/latest \
-              | jq -r '.tag_name')
+            RELEASES=$(curl -sSf \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              "https://api.github.com/repos/netbox-community/netbox/releases?per_page=100" \
+              | jq -r '.[] | select(.draft == false and .prerelease == false) | .tag_name')
+            SERIES_RE="^v${NETBOX_SERIES//./\\.}\\.[0-9]+$"
+            VERSION=$(grep -E "${SERIES_RE}" <<< "${RELEASES}" | sort -V | tail -n 1 || true)
+            NEWEST=$(grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' <<< "${RELEASES}" | sort -V | tail -n 1 || true)
+            if [ -z "${VERSION}" ]; then
+              echo "::error::No NetBox release found for NETBOX_SERIES=${NETBOX_SERIES}"
+              exit 1
+            fi
+            if [ -n "${NEWEST}" ] && [ "${NEWEST}" != "${VERSION}" ]; then
+              MSG="NetBox ${NEWEST} is available but is not built automatically (NETBOX_SERIES=${NETBOX_SERIES})."
+              MSG="${MSG} Check plugin support, update plugin_requirements.txt and NETBOX_SERIES, then build it (README: Upgrading NetBox)."
+              echo "::warning::${MSG}"
+            fi
           fi
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
           echo "NetBox version: ${VERSION}"
@@ -90,9 +118,13 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=raw,value=${{ needs.check-version.outputs.netbox_version }}
+            type=sha,prefix=${{ needs.check-version.outputs.netbox_version }}-,format=short
             type=raw,value=latest
 
+      # The Dockerfile runs scripts/check_plugins.py; if any plugin would not
+      # load on this NetBox version the build fails here and nothing is pushed.
       - name: Build and push Docker image
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -101,3 +133,22 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             NETBOX_VERSION=${{ needs.check-version.outputs.netbox_version }}
+
+      - name: Write image digest to job summary
+        env:
+          NETBOX_VERSION: ${{ needs.check-version.outputs.netbox_version }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          {
+            echo "## ${REGISTRY}/${IMAGE_NAME}:${NETBOX_VERSION}"
+            echo
+            echo "- digest: \`${DIGEST}\`"
+            echo "- tags:"
+            sed 's/^/  - /' <<< "${TAGS}"
+            echo
+            echo "### plugin_requirements.txt"
+            echo '```'
+            grep -Ev '^\s*(#|$)' plugin_requirements.txt
+            echo '```'
+          } >> "${GITHUB_STEP_SUMMARY}"
