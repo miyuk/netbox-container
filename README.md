@@ -22,8 +22,9 @@ A GitHub Actions workflow runs weekly to detect new NetBox patch releases of the
 | [netbox-bgp](https://pypi.org/project/netbox-bgp/) | `netbox_bgp` | BGP peer and session management |
 | [netbox-qrcode](https://pypi.org/project/netbox-qrcode/) | `netbox_qrcode` | QR code labels |
 | [netbox-secrets](https://pypi.org/project/netbox-secrets/) | `netbox_secrets` | Encrypted secrets (see below) |
+| [netbox-home-map](./plugins/netbox-home-map) (built from this repository) | `netbox_home_map` | Read-only network map by site and segment (see below) |
 
-The exact versions are in [`plugin_requirements.txt`](./plugin_requirements.txt).
+The exact versions are in [`plugin_requirements.txt`](./plugin_requirements.txt); netbox-home-map has its own in [`version.py`](./plugins/netbox-home-map/netbox_home_map/version.py).
 
 ## Plugin versions
 
@@ -67,6 +68,13 @@ The weekly run builds the newest patch release of `NETBOX_SERIES` automatically.
 - 3.1.x supports NetBox 4.6 only; with NetBox 4.7.1 it was installed but not loaded. 3.2.0 supports NetBox 4.7.1 – 4.7.99.
 - 3.2.0 adds migrations `0012_ltree_paths` (moves `SecretRole` from MPTT to ltree; the reverse migration does not restore the tree) and `0013_alter_owner_related_name`. Back up the database before the first start with 3.2.0.
 - NetBox 4.8 is **not** supported yet. Do not move to 4.8 until a netbox-secrets release supports it.
+
+### netbox-home-map
+
+- Its source is in [`plugins/netbox-home-map`](./plugins/netbox-home-map). The Dockerfile installs it by path, so it does not depend on a package of that name on PyPI. The build-time check covers its NetBox version range and loading (2 and 3); the pin check (1) does not apply to it.
+- It has no models, migrations, settings or API tokens: the page reads NetBox's REST API in the browser as the signed-in user.
+- The image only contains it. To turn it on, add `netbox_home_map` to `PLUGINS` of the deployment (`plugins` in the Helm values), before `netbox_branching` if that is used.
+- `min_version` is 4.7.0 and there is no `max_version`: before moving to a new minor release, run its checks against that version (see its README).
 
 ## Usage
 

@@ -1,0 +1,6 @@
+# NetBox with only this plugin, for a throwaway NetBox (tools/netbox-test.mjs).
+FROM docker.io/netboxcommunity/netbox:v4.7.1-5.1.1
+COPY dist/netbox_home_map-*.whl /tmp/
+RUN uv pip install /tmp/netbox_home_map-*.whl
+COPY test/netbox/plugins.py /etc/netbox/config/plugins.py
+RUN SECRET_KEY=only-for-collectstatic-0123456789-0123456789-0123456789 python manage.py collectstatic --no-input

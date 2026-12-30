@@ -1,4 +1,5 @@
-# NetBox plugins installed into the image.
+# NetBox plugins installed into the image from PyPI. (plugins/netbox-home-map is
+# built from this repository and installed by the Dockerfile.)
 #
 # Every plugin MUST be pinned with "==" (scripts/check_plugins.py fails the
 # build otherwise).  Pins are chosen for NetBox 4.7.x; the comment on each line

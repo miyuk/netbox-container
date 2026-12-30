@@ -12,6 +12,7 @@ PLUGINS = [
     "netbox_bgp",
     "netbox_qrcode",
     "netbox_secrets",
+    "netbox_home_map",
     "netbox_branching",
 ]
 

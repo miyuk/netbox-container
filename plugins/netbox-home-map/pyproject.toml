@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "netbox-home-map"
+description = "NetBox の登録内容から、拠点・セグメント別のネットワークマップを描く読み取り専用プラグイン"
+readme = "README.md"
+requires-python = ">=3.12"
+dynamic = ["version"]
+
+[tool.hatch.version]
+path = "netbox_home_map/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["netbox_home_map"]
+
+[tool.hatch.build.targets.sdist]
+include = ["netbox_home_map", "README.md"]
