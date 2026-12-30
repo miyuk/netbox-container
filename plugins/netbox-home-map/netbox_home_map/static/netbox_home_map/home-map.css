@@ -1,0 +1,168 @@
+/* The map page. Everything is below .nhm, so nothing here reaches the rest of NetBox. The neutral colours are
+   NetBox's own (Tabler) variables, which follow its light and dark mode; --f1..--f7 say what kind of device
+   something is, always next to a glyph or a label. */
+
+.nhm {
+  --sheet: var(--tblr-bg-surface, #fff);
+  --raise: var(--tblr-bg-surface-secondary, #f6f8fb);
+  --ink: var(--tblr-body-color, #17202b);
+  --ink-mute: #5b6877;
+  --rule: var(--tblr-border-color, #dde3ea);
+  --rule-strong: #b3bdc9;
+  --dot: #cbd3dc;
+  --accent: #1f5bd6;
+  --f1: #257DE0; --f2: #F47230; --f3: #00B894; --f4: #F2A600; --f5: #EE7FAC; --f6: #008A17; --f7: #6A4CE2;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Roboto Mono", Menlo, monospace;
+  --fc: var(--ink-mute);
+  display: flex; flex-direction: column; gap: 10px; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+[data-bs-theme="dark"] .nhm {
+  --ink-mute: #9aa7b6; --rule-strong: #4d5b6c; --dot: #2c3643; --accent: #7aa7ff;
+  --f1: #338CED; --f2: #E76624; --f3: #00A888; --f4: #D28E05; --f5: #E24D8B; --f6: #0AAC23; --f7: #9887EF;
+}
+.nhm .fam-infra { --fc: var(--f1); } .nhm .fam-hypervisor { --fc: var(--f2); } .nhm .fam-vm { --fc: var(--f3); }
+.nhm .fam-k8s { --fc: var(--f4); } .nhm .fam-server { --fc: var(--f5); } .nhm .fam-client { --fc: var(--f6); }
+.nhm .fam-iot { --fc: var(--f7); } .nhm .fam-other, .nhm .fam-address { --fc: var(--ink-mute); }
+
+.nhm-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.nhm [hidden] { display: none !important; }
+.nhm .g, .nhm .glyph { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.nhm .g { width: 16px; height: 16px; flex: none; }
+.nhm .mono { font-family: var(--mono); }
+.nhm :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- toolbar ------------------------------------------------------------------------------------------- */
+.nhm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.nhm-title { margin: 0; font-size: 20px; font-weight: 600; }
+.nhm-bar .form-control { flex: 0 1 280px; width: auto; min-width: 180px; }
+.nhm-switch { display: inline-flex; flex-wrap: wrap; max-width: 100%; padding: 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--raise); }
+.nhm-switch button { min-height: 30px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--ink-mute); white-space: nowrap; }
+.nhm-switch button[aria-pressed="true"] { background: var(--sheet); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--rule-strong); }
+.nhm-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; }
+.nhm-check { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; cursor: pointer; }
+.nhm-check .form-check-input { margin: 0; }
+.nhm-notice { margin: 0; }
+.nhm-bar .btn[aria-disabled="true"] { opacity: .6; cursor: progress; }
+.nhm-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.nhm-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); white-space: nowrap; }
+.nhm-chip:hover { border-color: var(--rule-strong); }
+.nhm-chip[aria-pressed="true"] { border-color: var(--ink); background: color-mix(in srgb, var(--fc) 14%, var(--sheet)); font-weight: 600; }
+.nhm-chip .swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--fc); }
+.nhm-chip .n { color: var(--ink-mute); font-weight: 400; }
+.nhm-status { margin: 0; font-size: 12px; color: var(--ink-mute); }
+.nhm-wait { margin: 0; padding: 48px 0; text-align: center; color: var(--ink-mute); }
+
+/* ---- map and panel ------------------------------------------------------------------------------------- */
+.nhm-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: max(460px, calc(100dvh - 250px)); overflow: hidden;
+  border: 1px solid var(--rule); border-radius: 10px; background: var(--sheet);
+}
+.nhm-map {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; background-color: var(--raise);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.4px); background-size: 22px 22px;
+}
+.nhm .map-svg { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.nhm .map-svg.is-panning { cursor: grabbing; }
+.nhm .map-svg text { pointer-events: none; }
+.nhm .site-name { font-size: 17px; font-weight: 650; fill: var(--ink); }
+.nhm .site-count { font-size: 12px; font-weight: 400; fill: var(--ink-mute); }
+
+.nhm .wire { fill: none; stroke: var(--ink-mute); stroke-width: 2; stroke-linecap: round; }
+.nhm .wire.dashed { stroke-dasharray: 5 6; }
+.nhm .port { fill: var(--sheet); stroke: var(--ink-mute); stroke-width: 2; }
+.nhm .cloud { fill: var(--sheet); stroke: var(--ink-mute); stroke-width: 1.5; }
+.nhm .internet { color: var(--ink-mute); }
+.nhm .cloud-label, .nhm .lane-empty { font-size: 11.5px; fill: var(--ink-mute); }
+.nhm .cable { fill: none; stroke: var(--f1); stroke-width: 2; opacity: .6; pointer-events: none; }
+.nhm .cable.is-trunk { stroke-width: 3; stroke-dasharray: 9 5; }
+.nhm .cable.is-selected { stroke-width: 3; opacity: 1; }
+.nhm .link { fill: none; stroke: var(--ink-mute); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; opacity: .55; pointer-events: none; }
+.nhm .link.is-selected { stroke: var(--accent); stroke-width: 2; opacity: 1; }
+
+.nhm .lane { color: var(--accent); }
+.nhm .lane.is-quiet { color: var(--ink-mute); }
+.nhm .lane-bg { fill: var(--sheet); stroke: var(--rule-strong); }
+.nhm .lane-top { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.nhm .lane-chip { fill: color-mix(in srgb, currentColor 14%, transparent); }
+.nhm .map-svg .lane-name { font-size: 13.5px; font-weight: 650; fill: var(--ink); pointer-events: auto; }
+.nhm .lane-link:hover .lane-name, .nhm .lane-link:focus-visible .lane-name { fill: var(--accent); text-decoration: underline; }
+.nhm .lane-sub { font-size: 11px; fill: var(--ink-mute); }
+.nhm .lane-pill rect { fill: var(--raise); stroke: var(--rule); }
+.nhm .lane-pill text { font-size: 11px; font-weight: 600; fill: var(--ink-mute); }
+.nhm .plate { fill: color-mix(in srgb, var(--f2) 5%, transparent); stroke: var(--rule-strong); stroke-dasharray: 4 4; }
+.nhm .plate-name { font-size: 10px; font-weight: 600; fill: var(--ink-mute); }
+/* A line may pass behind a label: the label keeps a clear edge. */
+.nhm .lane-name, .nhm .lane-sub, .nhm .n-name, .nhm .n-sub { stroke: var(--sheet); stroke-width: 3px; stroke-linejoin: round; paint-order: stroke; }
+.nhm .node.is-hero .n-name, .nhm .node.is-hero .n-sub { stroke: var(--raise); }
+
+.nhm .node { cursor: pointer; color: var(--ink); }
+.nhm .node:focus { outline: none; }
+.nhm .n-hit { fill: transparent; }
+.nhm .node:hover .n-hit { fill: color-mix(in srgb, var(--ink) 5%, transparent); }
+.nhm .n-ring { fill: none; stroke: none; }
+.nhm .n-badge { fill: color-mix(in srgb, var(--fc) 16%, var(--sheet)); stroke: color-mix(in srgb, var(--fc) 70%, var(--ink)); stroke-width: 1.5; }
+.nhm .n-name { font-size: 12.5px; font-weight: 600; fill: var(--ink); }
+.nhm .n-sub { font-size: 10.5px; font-family: var(--mono); fill: var(--ink-mute); }
+.nhm .node.is-hero .n-name { font-size: 13.5px; font-weight: 650; }
+.nhm .node.is-hero .n-sub { font-size: 11px; }
+.nhm .node.is-idle { color: var(--ink-mute); }
+.nhm .node.is-idle .n-badge { fill: transparent; stroke-dasharray: 4 3; }
+.nhm .node.is-idle .n-name { fill: var(--ink-mute); font-weight: 400; }
+.nhm .node.is-leg .n-badge { fill: transparent; stroke: var(--ink-mute); stroke-dasharray: 2 3; }
+.nhm .node.is-leg .n-name, .nhm .node.fam-address .n-name { font-weight: 400; }
+.nhm .node.is-selected .n-ring { stroke: var(--accent); stroke-width: 2.5; }
+.nhm .node:focus-visible .n-hit { stroke: var(--accent); stroke-width: 2; }
+.nhm .node.is-selected .n-hit { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
+.nhm .node.is-dim, .nhm .link.is-dim { opacity: .22; }
+.nhm .node.is-dim:focus-visible { opacity: 1; }
+.nhm .n-svc rect { fill: var(--sheet); stroke: color-mix(in srgb, var(--fc) 70%, var(--ink)); stroke-width: 1.5; }
+.nhm .n-svc text { font-size: 10px; font-weight: 700; fill: var(--ink); }
+/* Far away: shapes and colours only. */
+.nhm .lod-far .n-sub, .nhm .lod-far .lane-sub, .nhm .lod-far .n-svc, .nhm .lod-far .cloud-label, .nhm .lod-far .plate-name { display: none; }
+
+.nhm .map-ctl { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--sheet); }
+.nhm .ctl-btn { display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: none; color: var(--ink); }
+.nhm .ctl-btn + .ctl-btn { border-top: 1px solid var(--rule); }
+.nhm .ctl-btn:hover:not([aria-disabled="true"]) { background: var(--raise); }
+.nhm .ctl-btn[aria-disabled="true"] { color: var(--rule-strong); cursor: default; }
+.nhm .ctl-btn:focus-visible { outline-offset: -2px; }
+.nhm .map-tip {
+  position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 1px; max-width: 260px; padding: 8px 10px; pointer-events: none;
+  border: 1px solid var(--rule-strong); border-radius: 10px; background: var(--sheet); font-size: 12px; color: var(--ink-mute);
+}
+.nhm .map-tip strong { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+
+.nhm-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; border-left: 1px solid var(--rule); }
+.nhm-panel h2 { margin: 0 0 8px; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.nhm-panel h3 { margin: 16px 0 4px; font-size: 13px; font-weight: 600; color: var(--ink-mute); }
+.nhm-panel p { margin: 0 0 10px; }
+.nhm-panel dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 14px 0 0; }
+.nhm-panel dt { font-weight: 400; color: var(--ink-mute); }
+.nhm-panel dd { margin: 0; overflow-wrap: anywhere; }
+.nhm-list { margin: 0; padding: 0; list-style: none; }
+.nhm-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 5px 6px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; }
+.nhm-item:hover { background: var(--raise); }
+.nhm-item-text { display: grid; min-width: 0; }
+.nhm-item-text strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nhm-panel small { font-size: 12px; color: var(--ink-mute); overflow-wrap: anywhere; }
+.nhm-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; padding: 3px 0; }
+.nhm-ibadge { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1.5px solid color-mix(in srgb, var(--fc) 70%, var(--ink)); border-radius: 9px; background: color-mix(in srgb, var(--fc) 16%, var(--sheet)); }
+.nhm-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 10px; margin-bottom: 12px; }
+.nhm-head h2, .nhm-head p { margin: 0; }
+.nhm-head p { color: var(--ink-mute); }
+.nhm-state { grid-column: 1 / -1; justify-self: start; padding: 1px 9px; border: 1px solid var(--rule-strong); border-radius: 999px; font-size: 12px; }
+.nhm-state.is-idle { border-style: dashed; color: var(--ink-mute); }
+.nhm-back { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin-bottom: 8px; padding: 0; border: 0; background: none; color: var(--accent); }
+.nhm-desc { overflow-wrap: anywhere; }
+.nhm-none { color: var(--ink-mute); }
+
+@media (max-width: 991px) {
+  .nhm-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(360px, 62dvh) auto; height: auto; }
+  .nhm-panel { border-left: 0; border-top: 1px solid var(--rule); overflow: visible; }
+  .nhm-checks { margin-left: 0; }
+  .nhm-bar .form-control { flex: 1 1 200px; }
+}
+@media (forced-colors: active) {
+  .nhm .n-badge, .nhm-ibadge, .nhm-chip .swatch { forced-color-adjust: none; }
+  .nhm-chip[aria-pressed="true"], .nhm-switch button[aria-pressed="true"] { border: 3px solid Highlight; }
+}

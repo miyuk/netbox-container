@@ -1,0 +1,22 @@
+{% extends 'base/layout.html' %}
+{% load static %}
+
+{% block title %}ネットワークマップ{% endblock %}
+
+{% block head %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'netbox_home_map/home-map.css' %}?v={{ plugin_version }}">
+{% endblock %}
+
+{% block content %}
+{% include 'netbox_home_map/sprite.html' %}
+<div id="home-map" class="nhm" data-base="{% url 'home' %}">
+  <p class="nhm-wait" role="status">NetBox の登録内容を読み込んでいます…</p>
+  <noscript>マップの表示には JavaScript が必要です。</noscript>
+</div>
+{% endblock %}
+
+{% block javascript %}
+{{ block.super }}
+<script type="module" src="{% static 'netbox_home_map/home-map.js' %}?v={{ plugin_version }}"></script>
+{% endblock %}

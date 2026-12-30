@@ -14,6 +14,13 @@ RUN /usr/local/bin/uv pip freeze > /tmp/netbox-base-constraints.txt && \
     -c /tmp/netbox-base-constraints.txt && \
     rm -f /tmp/netbox-base-constraints.txt
 
+# This repository's own plugin, built from its source here. It is installed by
+# path, never by name from PyPI, and has no dependencies (--no-deps).
+COPY plugins/netbox-home-map/pyproject.toml plugins/netbox-home-map/README.md /tmp/netbox-home-map/
+COPY plugins/netbox-home-map/netbox_home_map /tmp/netbox-home-map/netbox_home_map
+RUN /usr/local/bin/uv pip install --no-cache-dir --no-deps /tmp/netbox-home-map && \
+    rm -rf /tmp/netbox-home-map
+
 # Ensure plugin static assets are collected into /opt/netbox/netbox/static
 COPY configuration/plugins.py /etc/netbox/config/plugins.build.py
 COPY scripts/check_plugins.py /opt/netbox/check_plugins.py
